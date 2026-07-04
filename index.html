@@ -3539,6 +3539,19 @@ const Dms = s => { const [y,m,d]=s.split('-').map(Number); return Date.UTC(y,m-1
 const ymOf = iso => iso.slice(0,7);
 const addMonths = (ym, n) => { let [y,m]=ym.split('-').map(Number); m+=n; while(m>12){m-=12;y++;} while(m<1){m+=12;y--;} return `${y}-${String(m).padStart(2,'0')}`; };
 const ymJP = ym => { const [y,m]=ym.split('-'); return `${y}年${+m}月`; };
+const __rvIO = ('IntersectionObserver' in window) ? new IntersectionObserver(es=>{
+  let i=0;
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.style.transitionDelay=(i++*90)+'ms'; e.target.classList.add('in'); __rvIO.unobserve(e.target); } });
+},{rootMargin:'0px 0px -10% 0px',threshold:.05}) : null;
+function reveal(el){
+  if(!el) return;
+  [...el.children].forEach(k=>{
+    if(k.classList.contains('rv')) return;
+    k.classList.add('rv');
+    if(!__rvIO || matchMedia('(prefers-reduced-motion: reduce)').matches){ k.classList.add('in'); }
+    else __rvIO.observe(k);
+  });
+}
 const monthsBetween = (a,b)=>{ let n=0; for(let x=a;x<b;x=addMonths(x,1)) n++; return n; };
 const addDaysISO = (iso, n) => new Date(Dms(iso)+n*86400000).toISOString().slice(0,10);
 const addYM = (iso, y, m) => { let [Y,M,D]=iso.split('-').map(Number); Y+=y; M+=m; while(M>12){M-=12;Y++;} while(M<1){M+=12;Y--;} const dim=new Date(Date.UTC(Y,M,0)).getUTCDate(); if(D>dim)D=dim; return `${Y}-${String(M).padStart(2,'0')}-${String(D).padStart(2,'0')}`; };
@@ -4180,19 +4193,6 @@ function renderCashflow(){
       </div>
     </details>
     <div style="font-size:11px;color:var(--sub);margin:10px 2px 0;line-height:1.7">給料は額面の約8割を手取りの目安にしています。育児休業給付は2ヶ月ごとにまとめて支給され初回は育休開始の約2.5〜3ヶ月後、出産手当金は産休終了後にまとまって入ります。いずれも目安です。</div>`;
-}
-const __rvIO = ('IntersectionObserver' in window) ? new IntersectionObserver(es=>{
-  let i=0;
-  es.forEach(e=>{ if(e.isIntersecting){ e.target.style.transitionDelay=(i++*90)+'ms'; e.target.classList.add('in'); __rvIO.unobserve(e.target); } });
-},{rootMargin:'0px 0px -10% 0px',threshold:.05}) : null;
-function reveal(el){
-  if(!el) return;
-  [...el.children].forEach(k=>{
-    if(k.classList.contains('rv')) return;
-    k.classList.add('rv');
-    if(!__rvIO || matchMedia('(prefers-reduced-motion: reduce)').matches){ k.classList.add('in'); }
-    else __rvIO.observe(k);
-  });
 }
 function render(){
   $('results').innerHTML = state.tab==='compare'?renderCompare():state.tab==='breakdown'?renderBreakdown():state.tab==='effect'?renderEffect():state.tab==='cashflow'?renderCashflow():renderProposals();
